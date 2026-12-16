@@ -78,6 +78,7 @@ function updateTabTitle() {
   const week = getWeekParam(); // 예: "Week45"
   const weekNumber = parseInt(week.replace("Week", ""), 10); // → 45
   document.title = `한자 학습 프로그램 - ${weekNumber}주차`;
+  document.getElementById("week-badge").textContent = `5급 한자 · ${weekNumber}주차`;
 }
 
 function startStage(stageNum) {
@@ -131,6 +132,7 @@ function updateProgress() {
     progressDiv.className = "progress-indicator";
     document.getElementById("stage").insertBefore(progressDiv, document.getElementById("stage-content"));
   }
+  progressDiv.hidden = false;
   progressDiv.textContent = `${currentIndex + 1} / ${hanjaData.length}`;
 }
 
@@ -217,29 +219,29 @@ function showStage1(charObj) {
     const span = document.createElement("span");
     span.textContent = charObj.readings[0].trim();
     readingDiv.appendChild(span);
-    readingDiv.style.whiteSpace = "nowrap";
   } else {
     charObj.readings.forEach(r => {
       const line = document.createElement("div");
       line.textContent = r.trim();
       readingDiv.appendChild(line);
     });
-    readingDiv.style.whiteSpace = "normal";
   }
   readingDiv.style.visibility = "hidden";
-  container.appendChild(readingDiv);
+  const infoDiv = document.createElement("div");
+  infoDiv.className = "hanja-info";
+  infoDiv.appendChild(readingDiv);
 
   // 급수 표시
   const levelDiv = document.createElement("div");
   levelDiv.className = "hanja-level";
   levelDiv.textContent = `급수: ${charObj.level}`;
   levelDiv.style.visibility = "hidden";
-  container.appendChild(levelDiv);
+  infoDiv.appendChild(levelDiv);
+  container.appendChild(infoDiv);
 
   stageContent.appendChild(container);
 
-  const isMobileLandscape = window.matchMedia("(max-width: 1080px) and (orientation: landscape)").matches;
-  const size = isMobileLandscape ? 200 : 500;
+  const size = 500;
 
   // HanziWriter 애니메이션 시도
   try {
@@ -249,6 +251,8 @@ function showStage1(charObj) {
       strokeColor: '#2C3E50',
       showOutline: true
     });
+    const svg = hanziDiv.querySelector("svg");
+    if (svg) svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
 
     writer.animateCharacter().then(() => {
       readingDiv.style.visibility = "visible";
@@ -416,6 +420,7 @@ function showStage4(allData) {
   stageContent.innerHTML = "";
 
   updateProgress();
+  document.getElementById("progress").hidden = true;
   hideArrows();
 
   const controls = document.querySelector(".stage4-controls");
@@ -432,7 +437,8 @@ function showStage4(allData) {
   function renderCards(data, target, showReading = false) {
     target.innerHTML = "";
     data.forEach(item => {
-      const card = document.createElement("div");
+      const card = document.createElement("button");
+      card.type = "button";
       card.className = "stage4-card hanja-font " + (showReading ? "reading-card" : "hanja-card");
       card.textContent = showReading ? item.readings.join(", ") : item.char;
 

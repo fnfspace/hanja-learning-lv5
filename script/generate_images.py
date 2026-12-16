@@ -19,10 +19,11 @@ CELL_HEIGHT = IMAGE_HEIGHT // GRID_ROWS
 
 def find_font(size):
     font_candidates = [
-        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "gulim.ttc",
-        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "gulim.ttf",
+        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "NotoSansKR-VF.ttf",
         Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
         Path("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc"),
+        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "gulim.ttc",
+        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "gulim.ttf",
     ]
 
     for font_path in font_candidates:
