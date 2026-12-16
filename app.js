@@ -3,6 +3,7 @@ let hanjaData = [];
 
 let currentIndex = 0;
 let currentStage = 1; // 현재 단계 기억
+let currentWeek = 1;
 
 function shuffleHanja() {
   for (let i = hanjaData.length - 1; i > 0; i--) {
@@ -13,9 +14,11 @@ function shuffleHanja() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  hanjaData = await loadData();   // CSV에서 데이터 로드
+  const lines = await loadMasterSheet();
+  currentWeek = getWeekNumber(lines.length);
+  hanjaData = parseWeekData(lines[currentWeek - 1]);
+  populateWeekSelector(lines.length);
 
-  // 주차 정보 탭 제목에 표시
   updateTabTitle();
 
   const shuffleIcon = document.getElementById("shuffle-icon");
@@ -31,10 +34,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 });
 
-// URL 파라미터에서 week 값 읽기
-function getWeekParam() {
+function getWeekNumber(totalWeeks) {
   const params = new URLSearchParams(window.location.search);
-  return params.get("week") || "Week01"; // 기본값 Week01
+  const match = /^Week(\d+)$/i.exec(params.get("week") || "");
+  const weekNumber = match ? Number(match[1]) : 1;
+  return Number.isInteger(weekNumber) && weekNumber >= 1 && weekNumber <= totalWeeks
+    ? weekNumber
+    : 1;
 }
 
 // 마스터 시트 로드
@@ -65,20 +71,27 @@ function parseWeekData(line) {
   return allData;
 }
 
-// 최종 호출
-async function loadData() {
-  const week = getWeekParam(); // 예: "Week01"
-  const weekIndex = parseInt(week.replace("Week", ""), 10) - 1; // Week01 → 0행
-  const lines = await loadMasterSheet();
-  const line = lines[weekIndex];
-  return parseWeekData(line);
+function populateWeekSelector(totalWeeks) {
+  const select = document.getElementById("week-select");
+  select.innerHTML = "";
+
+  for (let weekNumber = 1; weekNumber <= totalWeeks; weekNumber++) {
+    const option = document.createElement("option");
+    option.value = String(weekNumber);
+    option.textContent = `${weekNumber}회차`;
+    select.appendChild(option);
+  }
+
+  select.value = String(currentWeek);
+  select.addEventListener("change", () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("week", `Week${String(select.value).padStart(2, "0")}`);
+    window.location.assign(url);
+  });
 }
 
 function updateTabTitle() {
-  const week = getWeekParam(); // 예: "Week45"
-  const weekNumber = parseInt(week.replace("Week", ""), 10); // → 45
-  document.title = `한자 학습 프로그램 - ${weekNumber}주차`;
-  document.getElementById("week-badge").textContent = `5급 한자 · ${weekNumber}주차`;
+  document.title = `한자 학습 프로그램 - ${currentWeek}회차`;
 }
 
 function startStage(stageNum) {
