@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f5f7f5">
 
   <title>한자 학습 프로그램</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261217-1">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-E83D1XBT1G"></script>
   <script>
@@ -27,9 +27,15 @@
         <div class="brand"><span class="brand-mark">漢</span><span>차근차근 한자 공부</span></div>
         <label class="week-selector">
           <span class="visually-hidden">학습 회차 선택</span>
-          <select id="week-select" class="week-badge" aria-label="학습 회차 선택"></select>
+          <select id="week-select" class="week-badge" aria-label="학습 회차 선택" disabled>
+            <option>불러오는 중…</option>
+          </select>
         </label>
       </header>
+      <div id="load-error" class="load-error" role="alert" hidden>
+        학습 데이터를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.
+        <button type="button" onclick="window.location.reload()">다시 시도</button>
+      </div>
       <section class="home-intro">
         <p class="eyebrow">오늘도 한 걸음 성장하기</p>
         <h1>한자와 친해지는 시간<span>.</span></h1>
@@ -37,13 +43,13 @@
       </section>
       <div class="menu-heading">
         <div><p class="eyebrow">LEARNING PATH</p><h2>어떤 공부를 해볼까요?</h2></div>
-        <button id="shuffle-icon" class="shuffle-icon" type="button" aria-label="학습 순서 섞기" title="학습 순서 섞기">↻ <span>순서 섞기</span></button>
+        <button id="shuffle-icon" class="shuffle-icon" type="button" aria-label="학습 순서 섞기" title="학습 순서 섞기" disabled>↻ <span>순서 섞기</span></button>
       </div>
       <div class="menu">
-        <button type="button" onclick="startStage(1)"><span class="menu-number">01</span><span class="menu-copy"><strong>1단계: 한자 애니메이션</strong><small>획순을 따라 한자를 익혀요</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
-        <button type="button" onclick="startStage(2)"><span class="menu-number">02</span><span class="menu-copy"><strong>2단계: 한자 → 음훈 퀴즈</strong><small>한자를 보고 뜻과 음을 맞혀요</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
-        <button type="button" onclick="startStage(3)"><span class="menu-number">03</span><span class="menu-copy"><strong>3단계: 음훈 → 한자 퀴즈</strong><small>뜻과 음에 맞는 한자를 찾아요</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
-        <button type="button" onclick="startStage(4)"><span class="menu-number">04</span><span class="menu-copy"><strong>4단계: 암기카드</strong><small>카드를 뒤집으며 복습해요</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" onclick="startStage(1)" disabled><span class="menu-number">01</span><span class="menu-copy"><strong>1단계: 한자 애니메이션</strong><small>획순을 따라 한자를 익혀요</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" onclick="startStage(2)" disabled><span class="menu-number">02</span><span class="menu-copy"><strong>2단계: 한자 → 음훈 퀴즈</strong><small>한자를 보고 뜻과 음을 맞혀요</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" onclick="startStage(3)" disabled><span class="menu-number">03</span><span class="menu-copy"><strong>3단계: 음훈 → 한자 퀴즈</strong><small>뜻과 음에 맞는 한자를 찾아요</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" onclick="startStage(4)" disabled><span class="menu-number">04</span><span class="menu-copy"><strong>4단계: 암기카드</strong><small>카드를 뒤집으며 복습해요</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
       </div>
       <p class="home-footer">작은 반복이 쌓여 큰 실력이 돼요 <span>✦</span></p>
     </main>
@@ -75,6 +81,6 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261217-1"></script>
 </body>
 </html>

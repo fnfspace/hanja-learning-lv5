@@ -77,6 +77,23 @@ button:focus-visible { outline: 3px solid #e6a94f; outline-offset: 3px; }
   outline: 3px solid #e6a94f;
   outline-offset: 3px;
 }
+.week-badge:disabled { cursor: wait; }
+.load-error {
+  margin-top: 16px;
+  color: #a63d37;
+  font-size: .85rem;
+  line-height: 1.5;
+}
+.load-error button {
+  margin-left: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.menu button:disabled, .shuffle-icon:disabled { cursor: wait; opacity: .6; }
 .visually-hidden {
   position: absolute;
   width: 1px;

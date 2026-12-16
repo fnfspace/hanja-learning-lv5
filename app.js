@@ -14,12 +14,21 @@ function shuffleHanja() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const lines = await loadMasterSheet();
-  currentWeek = getWeekNumber(lines.length);
-  hanjaData = parseWeekData(lines[currentWeek - 1]);
-  populateWeekSelector(lines.length);
-
-  updateTabTitle();
+  try {
+    const lines = await loadMasterSheet();
+    currentWeek = getWeekNumber(lines.length);
+    hanjaData = parseWeekData(lines[currentWeek - 1]);
+    if (hanjaData.length === 0) throw new Error("선택한 회차에 학습 데이터가 없습니다.");
+    populateWeekSelector(lines.length);
+    updateTabTitle();
+    document.querySelectorAll(".menu button, #shuffle-icon, #week-select")
+      .forEach(element => { element.disabled = false; });
+  } catch (error) {
+    console.error("학습 데이터를 불러오지 못했습니다.", error);
+    document.getElementById("week-select").replaceChildren(new Option("불러오기 실패"));
+    document.getElementById("load-error").hidden = false;
+    return;
+  }
 
   const shuffleIcon = document.getElementById("shuffle-icon");
   if (shuffleIcon) {
@@ -46,7 +55,9 @@ function getWeekNumber(totalWeeks) {
 // 마스터 시트 로드
 async function loadMasterSheet() {
   const response = await fetch("master_week-1-50.csv");
+  if (!response.ok) throw new Error(`학습 데이터 요청 실패: ${response.status}`);
   const text = await response.text();
+  if (!text.trim()) throw new Error("학습 데이터가 비어 있습니다.");
   const lines = text.trim().split("\n");
   return lines; // 각 행이 주차별 데이터
 }
