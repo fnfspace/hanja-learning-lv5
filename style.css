@@ -164,6 +164,8 @@ button:focus-visible { outline: 3px solid #e6a94f; outline-offset: 3px; }
 .menu button:nth-child(2) .menu-number { background: #fff1df; color: #c28a4b; }
 .menu button:nth-child(3) .menu-number { background: #edf0fa; color: #7988bd; }
 .menu button:nth-child(4) .menu-number { background: #f9ecea; color: #c58f87; }
+.menu button:nth-child(5) .menu-number { background: #e8f3f3; color: #5d8e8e; }
+.menu .review-stage { grid-column: 1 / -1; min-height: 82px; border-color: #cfe2d5; background: #f5faf6; }
 .menu-copy { display: grid; gap: 6px; min-width: 0; }
 .menu-copy strong { font-size: clamp(.85rem, 1.7vw, 1rem); letter-spacing: -.035em; }
 .menu-copy small { color: #91a097; font-size: .77rem; }
@@ -273,6 +275,49 @@ button:focus-visible { outline: 3px solid #e6a94f; outline-offset: 3px; }
 .stage4-card { width: 100%; aspect-ratio: 1; min-width: 0; padding: 8px; overflow-wrap: anywhere; }
 .hanja-card { font-size: clamp(2.4rem, 7vw, 6rem); }
 .reading-card { color: #557768; font-size: clamp(.8rem, 2vw, 1.5rem); line-height: 1.4; }
+.stage5-container { display: grid; width: min(100%, 930px); gap: 16px; }
+.stage5-toolbar, .stage5-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.stage5-page-status { color: #668676; font-size: .82rem; font-weight: 800; }
+.stage5-toolbar-buttons { display: flex; gap: 8px; }
+.stage5-action, .stage5-page-button {
+  border: 1px solid #dce8df;
+  border-radius: 11px;
+  background: #fff;
+  color: #527465;
+  font-size: .78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.stage5-action { padding: 9px 12px; }
+.stage5-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(7px, 1.2vw, 13px);
+}
+.stage5-card {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 7px;
+  overflow-wrap: anywhere;
+  border: 1px solid #dfeae1;
+  border-radius: 16px;
+  background: #fff;
+  color: #315e50;
+  font-size: clamp(2rem, 4vw, 4.1rem);
+  cursor: pointer;
+  box-shadow: 0 7px 20px rgba(45, 80, 60, .04);
+}
+.stage5-card.reading-card { font-size: clamp(.7rem, 1.25vw, 1rem); line-height: 1.35; }
+.stage5-card:hover { border-color: #9fc2ab; background: #f0f7f1; }
+.stage5-page-button { min-width: 125px; padding: 11px 15px; }
+.stage5-page-button:disabled { color: #b1bdb5; cursor: default; opacity: .65; }
 .correct-circle { border: 3px solid #55a477; background: #eaf7ed; }
 .wrong-square { border: 3px solid #d97b76; background: #fff0ef; }
 
@@ -281,6 +326,7 @@ button:focus-visible { outline: 3px solid #e6a94f; outline-offset: 3px; }
   .home-intro { margin: 38px 0 32px; }
   .menu { grid-template-columns: 1fr; gap: 9px; }
   .menu button { min-height: 72px; padding: 12px 14px; border-radius: 16px; }
+  .menu .review-stage { grid-column: auto; min-height: 72px; }
   .menu-number { flex-basis: 42px; height: 42px; border-radius: 13px; }
   .menu-copy { gap: 3px; }
   .home-footer { margin-top: 18px; }
@@ -298,6 +344,14 @@ button:focus-visible { outline: 3px solid #e6a94f; outline-offset: 3px; }
   .stage4-container { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 390px, 65dvh); }
   .hanja-card { font-size: clamp(2rem, 10vw, 4rem); }
   .reading-card { font-size: clamp(.75rem, 3vw, 1.2rem); }
+  .stage5-container { gap: 10px; }
+  .stage5-toolbar { align-items: flex-start; }
+  .stage5-toolbar-buttons { flex-wrap: wrap; justify-content: flex-end; }
+  .stage5-action { padding: 7px 9px; font-size: .7rem; }
+  .stage5-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .stage5-card { border-radius: 12px; font-size: clamp(1.8rem, 10vw, 3.2rem); }
+  .stage5-card.reading-card { font-size: clamp(.62rem, 2.5vw, .85rem); }
+  .stage5-page-button { min-width: 0; padding: 9px 11px; font-size: .72rem; }
 }
 
 @media (max-width: 600px) and (max-height: 650px) {

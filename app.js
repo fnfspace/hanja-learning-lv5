@@ -1,5 +1,6 @@
 let mode = "auto"; // normal 또는 auto
 let hanjaData = [];
+let masterLines = [];
 
 let currentIndex = 0;
 let currentStage = 1; // 현재 단계 기억
@@ -15,11 +16,11 @@ function shuffleHanja() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   try {
-    const lines = await loadMasterSheet();
-    currentWeek = getWeekNumber(lines.length);
-    hanjaData = parseWeekData(lines[currentWeek - 1]);
+    masterLines = await loadMasterSheet();
+    currentWeek = getWeekNumber(masterLines.length);
+    selectHanjaData();
     if (hanjaData.length === 0) throw new Error("선택한 회차에 학습 데이터가 없습니다.");
-    populateWeekSelector(lines.length);
+    populateWeekSelector(masterLines.length);
     updateTabTitle();
     document.querySelectorAll(".menu button, #shuffle-icon, #week-select")
       .forEach(element => { element.disabled = false; });
@@ -58,13 +59,31 @@ async function loadMasterSheet() {
   if (!response.ok) throw new Error(`학습 데이터 요청 실패: ${response.status}`);
   const text = await response.text();
   if (!text.trim()) throw new Error("학습 데이터가 비어 있습니다.");
-  const lines = text.trim().split("\n");
+  const lines = text.trim().split(/\r?\n/);
   return lines; // 각 행이 주차별 데이터
+}
+
+function getReviewStartWeek() {
+  return Math.max(1, currentWeek - 9);
+}
+
+function getScopeLabel() {
+  return `${currentWeek}회차`;
+}
+
+function selectHanjaData() {
+  hanjaData = parseWeekData(masterLines[currentWeek - 1]);
+}
+
+function getRecentReviewData() {
+  return masterLines
+    .slice(getReviewStartWeek() - 1, currentWeek)
+    .flatMap(line => parseWeekData(line));
 }
 
 // 특정 주차 데이터 파싱
 function parseWeekData(line) {
-  const parts = line.split(",");
+  const parts = (line || "").split(",");
   const allData = [];
 
   for (let i = 0; i < parts.length; i += 3) {
@@ -102,7 +121,7 @@ function populateWeekSelector(totalWeeks) {
 }
 
 function updateTabTitle() {
-  document.title = `한자 학습 프로그램 - ${currentWeek}회차`;
+  document.title = `한자 학습 프로그램 - ${getScopeLabel()}`;
 }
 
 function startStage(stageNum) {
@@ -121,24 +140,32 @@ function startStage(stageNum) {
   switch(stageNum) {
     case 1:
       title.innerText = "1단계: 한자 애니메이션";
-      subtitle.innerText = "획순 애니메이션과 음훈 보기";
+      subtitle.innerText = `${getScopeLabel()} · 획순 애니메이션과 음훈 보기`;
       showStage1(hanjaData[currentIndex]);
       break;
     case 2:
       title.innerText = "2단계: 한자 → 음훈 퀴즈";
-      subtitle.innerText = "한자를 보고 올바른 음훈을 선택하세요.";
+      subtitle.innerText = `${getScopeLabel()} · 한자를 보고 올바른 음훈을 선택하세요.`;
       showStage2(hanjaData[currentIndex], hanjaData);
       break;
     case 3:
       title.innerText = "3단계: 음훈 → 한자 퀴즈";
-      subtitle.innerText = "음훈을 보고 올바른 한자를 선택하세요.";
+      subtitle.innerText = `${getScopeLabel()} · 음훈을 보고 올바른 한자를 선택하세요.`;
       showStage3(hanjaData[currentIndex], hanjaData);
       break;
     case 4:
       title.innerText = "4단계: 암기카드";
-      subtitle.innerText = "한자와 음훈을 번갈아 확인하세요.";
+      subtitle.innerText = `${getScopeLabel()} · 한자와 음훈을 번갈아 확인하세요.`;
       showStage4(hanjaData);
       break;
+    case 5: {
+      const reviewData = getRecentReviewData();
+      const startWeek = getReviewStartWeek();
+      title.innerText = "5단계: 최근 100자 누적카드";
+      subtitle.innerText = `${startWeek}~${currentWeek}회차 · ${reviewData.length}자를 20자씩 복습하세요.`;
+      showStage5(reviewData);
+      break;
+    }
   }
 }
 
@@ -211,6 +238,9 @@ function showCurrentStage() {
       break;
     case 4:
       showStage4(hanjaData);
+      break;
+    case 5:
+      showStage5(getRecentReviewData());
       break;
   }
 }
@@ -498,6 +528,131 @@ function showStage4(allData) {
   };
 
   renderCards(allData, container, showReading);
+}
+
+// 5단계: 최근 10회차 누적카드
+function showStage5(allData) {
+  const stageContent = document.getElementById("stage-content");
+  stageContent.innerHTML = "";
+  const progress = document.getElementById("progress");
+  if (progress) progress.hidden = true;
+  hideArrows();
+  document.querySelector(".stage4-controls").classList.add("hidden");
+
+  const cardsPerPage = 20;
+  let page = 0;
+  let showAllReadings = false;
+  const totalPages = Math.max(1, Math.ceil(allData.length / cardsPerPage));
+
+  const container = document.createElement("div");
+  container.className = "stage5-container";
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "stage5-toolbar";
+
+  const pageStatus = document.createElement("span");
+  pageStatus.className = "stage5-page-status";
+
+  const toolbarButtons = document.createElement("div");
+  toolbarButtons.className = "stage5-toolbar-buttons";
+
+  const shuffleButton = document.createElement("button");
+  shuffleButton.type = "button";
+  shuffleButton.className = "stage5-action";
+  shuffleButton.textContent = "↻ 순서 섞기";
+
+  const toggleButton = document.createElement("button");
+  toggleButton.type = "button";
+  toggleButton.className = "stage5-action";
+  toggleButton.textContent = "한자 ↔ 음훈";
+
+  toolbarButtons.append(shuffleButton, toggleButton);
+  toolbar.append(pageStatus, toolbarButtons);
+
+  const cardGrid = document.createElement("div");
+  cardGrid.className = "stage5-grid";
+
+  const pager = document.createElement("div");
+  pager.className = "stage5-pager";
+
+  const previousButton = document.createElement("button");
+  previousButton.type = "button";
+  previousButton.className = "stage5-page-button";
+  previousButton.textContent = "← 이전 20자";
+
+  const nextButton = document.createElement("button");
+  nextButton.type = "button";
+  nextButton.className = "stage5-page-button";
+  nextButton.textContent = "다음 20자 →";
+
+  pager.append(previousButton, nextButton);
+  container.append(toolbar, cardGrid, pager);
+  stageContent.appendChild(container);
+
+  function renderPage() {
+    const start = page * cardsPerPage;
+    const pageData = allData.slice(start, start + cardsPerPage);
+    cardGrid.innerHTML = "";
+
+    pageData.forEach(item => {
+      const card = document.createElement("button");
+      let showingReading = showAllReadings;
+      card.type = "button";
+      card.className = "stage5-card";
+      card.setAttribute("aria-label", `${item.char} 카드 뒤집기`);
+
+      const renderCard = () => {
+        card.className = showingReading
+          ? "stage5-card reading-card"
+          : "stage5-card hanja-font";
+        card.innerHTML = showingReading
+          ? item.readings.map(reading => reading.trim()).join("<br>")
+          : item.char;
+      };
+
+      card.onclick = () => {
+        showingReading = !showingReading;
+        renderCard();
+      };
+
+      renderCard();
+      cardGrid.appendChild(card);
+    });
+
+    pageStatus.textContent = `${page + 1} / ${totalPages} 페이지 · ${start + 1}~${Math.min(start + cardsPerPage, allData.length)}번`;
+    previousButton.disabled = page === 0;
+    nextButton.disabled = page >= totalPages - 1;
+  }
+
+  previousButton.onclick = () => {
+    if (page > 0) {
+      page--;
+      renderPage();
+    }
+  };
+
+  nextButton.onclick = () => {
+    if (page < totalPages - 1) {
+      page++;
+      renderPage();
+    }
+  };
+
+  shuffleButton.onclick = () => {
+    for (let i = allData.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [allData[i], allData[j]] = [allData[j], allData[i]];
+    }
+    page = 0;
+    renderPage();
+  };
+
+  toggleButton.onclick = () => {
+    showAllReadings = !showAllReadings;
+    renderPage();
+  };
+
+  renderPage();
 }
 
 // F5 키 이벤트 → auto Mode일 때만 자동 진행
